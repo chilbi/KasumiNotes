@@ -41,12 +41,12 @@ fun SkillAction.getStatus(skillLevel: Int, actions: List<SkillAction>, property:
     return desc
 }
 
-fun SkillAction.isStatusPercent(): Boolean {
+fun SkillAction.isStatusPercent(percentNum: Int): Boolean {
     var detail1 = actionDetail1
     if (detail1 > 1000) {
         detail1 -= 1000
     }
-    var isPercent = actionValue1 != 1.0
+    var isPercent = percentNum != 1
     if ((detail1 in 110..129) || (detail1 >= 140)) {
         isPercent = true
     }

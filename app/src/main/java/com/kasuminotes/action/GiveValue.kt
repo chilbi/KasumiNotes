@@ -173,7 +173,7 @@ private fun SkillAction.getGiveValueFormat(targetAction: SkillAction, skillLevel
     } else if (targetAction.actionType == 10 &&
         actionType != 27 &&
         actionType != 74 &&
-        targetAction.isStatusPercent() &&
+        targetAction.isStatusPercent(targetAction.actionValue1.toInt()) &&
         (actionDetail2 == 2 || actionDetail2 == 3)
     ) {
         isPercent = true

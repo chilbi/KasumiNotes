@@ -5,7 +5,7 @@ import com.kasuminotes.data.SkillAction
 
 fun SkillAction.getStatusField(skillLevel: Int): D {
     var formula = getBaseLvFormula(actionValue1, actionValue2, skillLevel)
-    if (actionDetail2 == 2 || isStatusPercent()) {
+    if (isStatusPercent(actionDetail2)) {
         formula = formula.append(D.Text("%").style(primary = true, bold = true))
     }
 
