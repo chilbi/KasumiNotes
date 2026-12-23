@@ -10,7 +10,7 @@ fun SkillAction.getAbnormalDamage(skillLevel: Int): D {
     val formula = getBaseLvFormula(actionValue1, actionValue2, skillLevel)
     val time = getBaseLvFormula(actionValue3, actionValue4, skillLevel)
 
-    var damage: D = when (actionDetail1) {
+    var abnormalDamage: D = when (actionDetail1) {
         5 -> {
             val percent = D.Text("${actionValue5.toNumStr()}%").style(primary = true, bold = true)
             D.Format(
@@ -35,7 +35,7 @@ fun SkillAction.getAbnormalDamage(skillLevel: Int): D {
     }
 
     if (actionDetail1 == 12) {
-        damage = damage.append(D.Format(
+        abnormalDamage = abnormalDamage.append(D.Format(
             R.string.action_stackable_slip_max1_rate,
             arrayOf(
                 D.Text(actionValue7.toNumStr()).style(primary = true, bold = true),
@@ -45,13 +45,21 @@ fun SkillAction.getAbnormalDamage(skillLevel: Int): D {
     }
 
     if (actionDetail1 != 12 && actionDetail2 == 2) {
-        damage = damage.append(D.Format(
-            R.string.action_slip_cancel_percent1,
-            arrayOf(D.Text("${actionValue7.toNumStr()}%").style(primary = true, bold = true))
+        abnormalDamage = abnormalDamage.append(D.Format(
+            R.string.action_abnormal_dispel_hp_ratio1_state2,
+            arrayOf(
+                D.Text("${actionValue7.toNumStr()}%").style(primary = true, bold = true),
+                content
+            )
+        ))
+    } else if (actionDetail2 == 1) {
+        abnormalDamage = abnormalDamage.append(D.Format(
+            R.string.action_abnormal_dispel_received_attack_state1,
+            arrayOf(content)
         ))
     }
 
-    return appendInjuredEnergy(damage)
+    return appendInjuredEnergy(abnormalDamage)
 }
 
 fun SkillAction.getAbnormalDamageEffect(skillLevel: Int): SkillEffect {

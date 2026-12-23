@@ -17,6 +17,10 @@ data class SkillEffect(
         const val damageAttenuation = 999//受到的伤害衰减
         const val energyCut = 399//受到的TP降低效果
         const val damageCut = 398//受到的物理/魔法伤害降低
+        const val dotDamageUp = 397//受到的持续伤害提升
+        const val shieldCounter = 396//【标记】反击
+        const val changeMark = 395//【标记】追加/消费
+        const val reconcile = 394//调和状态
         const val energyRestriction = 299//TP上升的上限
         const val status = 100//属性值80-100，固定防御力*10
         const val abnormal = 69//行动速度

@@ -67,28 +67,264 @@ private fun SkillAction.getDependBranch(target: D): Array<Pair<Int, D>> {
     val branch = mutableListOf<Pair<Int, D>>()
 
     when (actionDetail1) {
-        // ルカ（ニューイヤー）、シノブ
-        // ホマレ
-        in 6001..6999 -> {
-            setStateBranch(branch,actionDetail1 - 6000, actionValue3)
-        }
-        in 4001..4999 -> {
-            val id = R.string.action_branch_target1_talent2_p3
-            val talent = getTalentType(actionDetail1 - 4000)
+        // スズメ
+        in 1..99 -> {
+            val event = D.Text((actionId % 10).toString())
+            val id = R.string.action_branch_odds1_event2_p3
             setBranch(
                 branch,
-                D.Format(id, arrayOf(target, talent, D.Format(R.string.action_branch_talent_yes).tag(true))),
-                D.Format(id, arrayOf(target, talent, D.Format(R.string.action_branch_talent_no).tag(false)))
+                D.Format(
+                    id,
+                    arrayOf(D.Text("${actionDetail1}%"), event, D.Format(R.string.action_branch_event_yes).tag(true))
+                ),
+                D.Format(
+                    id,
+                    arrayOf(D.Text("${100 - actionDetail1}%"), event, D.Format(R.string.action_branch_event_no).tag(false))
+                )
             )
         }
-        // ライラエル
-        in 3001..3999 -> {
-            val state = getMarkContent(actionDetail1 - 3000)
-            val id = R.string.action_branch_target1_environment2_p3
+        // レム
+        100 -> {
+            val id = R.string.action_branch_akinesia_target1_p2
             setBranch(
                 branch,
-                D.Format(id, arrayOf(target, state, D.Format(R.string.action_branch_environment_yes).tag(true))),
-                D.Format(id, arrayOf(target, state, D.Format(R.string.action_branch_environment_no).tag(false)))
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_akinesia_yes).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_akinesia_no).tag(false)))
+            )
+        }
+        // カヤ（タイムトラベル）
+        101 -> {
+            val id = R.string.action_branch_speed_up_target1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_speed_up_yes).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_speed_up_no).tag(false)))
+            )
+        }
+        // 射手座
+        200 -> {
+            val state = D.Format(R.string.darkness)
+            setAbnormalBranch(branch, target, state)
+        }
+        // イオ
+        300 -> {
+            val state = D.Format(R.string.charm)
+            setAbnormalBranch(branch, target, state)
+        }
+        // アオイ、アオイ（編入生）、ミツキ（オーエド）
+        in 500..599 -> {
+            setAbnormalDamageBranch(branch, target, actionDetail1 - 500)
+        }
+        // レイ、ルナ、クリスティーナ（クリスマス）、チエル（聖学祭）、ルナ、クリスティーナ（クリスマス）
+        in 600..699 -> {
+            setStateBranch(branch,actionDetail1 - 600, actionValue3)
+        }
+        // マコト（サマー）、アンナ（サマー）
+        // マコト（サマー）
+        700 -> {
+//            val id = R.string.action_branch_single_target_p1
+//            setBranch(
+//                branch,
+//                D.Format(id, arrayOf(D.Format(R.string.action_branch_single_target_yes).tag(true))),
+//                D.Format(id, arrayOf(D.Format(R.string.action_branch_single_target_no).tag(false)))
+//            )
+            val count = D.Text("1")
+            val id = R.string.action_branch_unit_target1_count2_p3
+            val newTarget = D.Format(R.string.target_all_content1, arrayOf(D.Format(R.string.target_enemy_side)))
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(newTarget, count, D.Format(R.string.action_branch_unit_yes).tag(true))),
+                D.Format(id, arrayOf(newTarget, count, D.Format(R.string.action_branch_unit_no).tag(false)))
+            )
+        }
+        // 魚座、蠍座
+        in 701..709 -> {
+            val count = D.Text((actionDetail1 - 700).toString())
+            val id = R.string.action_branch_unit_target1_count2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, count, D.Format(R.string.action_branch_unit_yes).tag(true))),
+                D.Format(id, arrayOf(target, count, D.Format(R.string.action_branch_unit_no).tag(false)))
+            )
+        }
+        // 水瓶座、天秤座
+        710 -> {
+            val id = R.string.action_branch_break_target1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_break_yes).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_break_no).tag(false))),
+            )
+        }
+        // ランファ
+        720 -> {
+            val summon = getUnitName(actionValue3.toInt())
+            val id = R.string.action_branch_summon1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(summon, D.Format(R.string.action_branch_summon_yes).tag(true))),
+                D.Format(id, arrayOf(summon, D.Format(R.string.action_branch_summon_no).tag(false)))
+            )
+        }
+        // ホマレ
+        721 -> {
+            setStateBranch(branch, actionValue3.toInt(), actionValue4)
+        }
+        //ゴールドシップ
+        730 -> {
+            val value = D.Text(actionValue3.toNumStr())
+            val id = R.string.action_branch_battle_time1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(value, D.Format(R.string.action_branch_lt).tag(true))),
+                D.Format(id, arrayOf(value, D.Format(R.string.action_branch_gt).tag(false)))
+            )
+        }
+        //アーモンドアイ
+        in 740..749 -> {
+            val newTarget = this.copy(actionType = 0).getTarget(null)
+            val status = getStatusContent(actionDetail1 - 740)
+            val assignment = getAssignment()
+            val id = R.string.action_branch_higher_target1_status2_assignment3_p4
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(newTarget, status, assignment, D.Format(R.string.action_branch_higher_yes).tag(true))),
+                D.Format(id, arrayOf(newTarget, status, assignment, D.Format(R.string.action_branch_higher_no).tag(false)))
+            )
+        }
+        //アグライア
+        750 -> {
+            val value = D.Text(actionValue3.toNumStr())
+            val id = R.string.action_branch_barrier_target1_count2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_gt).tag(true))),
+                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_lt).tag(false)))
+            )
+        }
+        in 761..769 -> {
+            val barrierType = D.Format(if (actionDetail1 - 760 == 1) R.string.physical else R.string.magic)//1物理,2魔法
+            val id = R.string.action_branch_barrier_target1_type2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, barrierType, D.Format(R.string.action_branch_barrier_yes).tag(true))),
+                D.Format(id, arrayOf(target, barrierType, D.Format(R.string.action_branch_barrier_no).tag(false)))
+            )
+        }
+        // サレン（ガンナー）
+        770 -> {
+            val value = D.Text(actionValue3.toNumStr())
+            val id = R.string.action_branch_debuff_types_target1_count2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_gt).tag(true))),
+                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_lt).tag(false)))
+            )
+        }
+        // フブキ
+        900 -> {
+            val id = R.string.action_branch_hp_max_target1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_hp_max_yes).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_hp_max_no).tag(false)))
+            )
+        }
+        // ぺコリーヌ（プリンセス）、レイ（ハロウィン）
+        in 901..999 -> {
+            val value = D.Text("${actionDetail1 % 100}%")
+            val id = R.string.action_branch_hp_target1_value2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_lt).tag(true))),
+                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_gt).tag(false)))
+            )
+        }
+        // エリコ、ニノン、シノブ（ハロウィン）
+        1000 -> {
+            val id = R.string.action_branch_overthrew_p1
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(D.Format(R.string.action_branch_overthrew_yes).tag(true))),
+                D.Format(id, arrayOf(D.Format(R.string.action_branch_overthrew_no).tag(false)))
+            )
+        }
+        // リノ（ワンダー）
+        1001 -> {
+            val id = R.string.action_branch_critical_p1
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(D.Format(R.string.action_branch_critical_yes).tag(true))),
+                D.Format(id, arrayOf(D.Format(R.string.action_branch_critical_no).tag(false))),
+            )
+        }
+        // アリサ、カヤ、スズナ（サマー）、ルカ（サマー）、クロエ（聖学祭）
+        in 1200..1299 -> {
+            val counter = D.Format(R.string.counter_num1, arrayOf(D.Text((actionDetail1 / 10 % 10).toString())))
+            val count = D.Text((actionDetail1 % 10).toString())
+            val id = R.string.action_branch_counter1_count2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(counter, count, D.Format(R.string.action_branch_gt).tag(true))),
+                D.Format(id, arrayOf(counter, count, D.Format(R.string.action_branch_lt).tag(false)))
+            )
+        }
+        // タマキ、ミサト（サマー）
+        1300 -> {
+            val id = R.string.action_branch_atk_target1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_physical).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_magic).tag(false)))
+            )
+        }
+        in 1501..1599 -> {
+            val state = getAbnormalContent(actionDetail1 - 1500)
+            setAbnormalBranch(branch, target, state)
+        }
+        // キャル（オーバーロード）
+        1600 -> {
+            val state = D.Format(R.string.fear)
+            setAbnormalBranch(branch, target, state)
+        }
+        // イノリ（怪盗）
+        1601 -> {
+            setStateBranch(branch,actionDetail1 - 1600, actionValue3)
+        }
+        // キャル（サマー）、ルルィ
+        1700 -> {
+            var detail1 = actionValue3.toInt()
+            val isUp = isStatusUp(detail1)
+            if (detail1 > 1000) {
+                detail1 -= 1000
+            }
+            val content = D.Join(arrayOf(
+                getStatusContent(detail1 / 10),
+                D.Format(if (isUp) R.string.content_up else R.string.content_down)
+            ))
+            val id = R.string.action_branch_status_change_target1_content2_p3
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, content, D.Format(R.string.action_branch_status_change_yes).tag(true))),
+                D.Format(id, arrayOf(target, content, D.Format(R.string.action_branch_status_change_no).tag(false)))
+            )
+        }
+        // ミミ（サマー）
+        1800 -> {
+            val id = R.string.action_branch_multi_target1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_multi_target_yes).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_multi_target_no).tag(false)))
+            )
+        }
+        //　グレーターゴーレム、アメス
+        1900 -> {
+            val id = R.string.action_branch_barrier_target1_p2
+            setBranch(
+                branch,
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_barrier_yes).tag(true))),
+                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_barrier_no).tag(false)))
             )
         }
         // アキノ（サマー）、ハツネ（ニューイヤー）
@@ -120,261 +356,32 @@ private fun SkillAction.getDependBranch(target: D): Array<Pair<Int, D>> {
                 )
             }
         }
-        //グレーターゴーレム
-        // アメス
-        1900 -> {
-            val id = R.string.action_branch_barrier_target1_p2
+        //　ミヤコ（クリスマス）
+        2100 -> {
+            setAbnormalDamageBranch(branch, target, actionValue3.toInt() + 800)
+        }
+        // ライラエル
+        in 3001..3999 -> {
+            val state = getMarkContent(actionDetail1 - 3000)
+            val id = R.string.action_branch_target1_environment2_p3
             setBranch(
                 branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_barrier_yes).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_barrier_no).tag(false)))
+                D.Format(id, arrayOf(target, state, D.Format(R.string.action_branch_environment_yes).tag(true))),
+                D.Format(id, arrayOf(target, state, D.Format(R.string.action_branch_environment_no).tag(false)))
             )
         }
-        // ミミ（サマー）
-        1800 -> {
-            val id = R.string.action_branch_multi_target1_p2
+        in 4001..4999 -> {
+            val id = R.string.action_branch_target1_talent2_p3
+            val talent = getTalentType(actionDetail1 - 4000)
             setBranch(
                 branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_multi_target_yes).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_multi_target_no).tag(false)))
+                D.Format(id, arrayOf(target, talent, D.Format(R.string.action_branch_talent_yes).tag(true))),
+                D.Format(id, arrayOf(target, talent, D.Format(R.string.action_branch_talent_no).tag(false)))
             )
         }
-        // キャル（サマー）
-        // ルルィ
-        1700 -> {
-            var detail1 = actionValue3.toInt()
-            val isUp = isStatusUp(detail1)
-            if (detail1 > 1000) {
-                detail1 -= 1000
-            }
-            val content = D.Join(arrayOf(
-                getStatusContent(detail1 / 10),
-                D.Format(if (isUp) R.string.content_up else R.string.content_down)
-            ))
-            val id = R.string.action_branch_status_change_target1_content2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, content, D.Format(R.string.action_branch_status_change_yes).tag(true))),
-                D.Format(id, arrayOf(target, content, D.Format(R.string.action_branch_status_change_no).tag(false)))
-            )
-        }
-        // イノリ（怪盗）
-        1601 -> {
-            setStateBranch(branch,actionDetail1 - 1600, actionValue3)
-        }
-        // キャル（オーバーロード）
-        1600 -> {
-            val state = D.Format(R.string.fear)
-            setAbnormalBranch(branch, target, state)
-        }
-        in 1501..1599 -> {
-            val state = getAbnormalContent(actionDetail1 - 1500)
-            setAbnormalBranch(branch, target, state)
-        }
-        // タマキ、ミサト（サマー）
-        1300 -> {
-            val id = R.string.action_branch_atk_target1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_physical).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_magic).tag(false)))
-            )
-        }
-        // アリサ、カヤ、スズナ（サマー）、ルカ（サマー）、クロエ（聖学祭）
-        in 1200..1299 -> {
-            val counter = D.Format(R.string.counter_num1, arrayOf(D.Text((actionDetail1 / 10 % 10).toString())))
-            val count = D.Text((actionDetail1 % 10).toString())
-            val id = R.string.action_branch_counter1_count2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(counter, count, D.Format(R.string.action_branch_gt).tag(true))),
-                D.Format(id, arrayOf(counter, count, D.Format(R.string.action_branch_lt).tag(false)))
-            )
-        }
-        // リノ（ワンダー）
-        1001 -> {
-            val id = R.string.action_branch_critical_p1
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(D.Format(R.string.action_branch_critical_yes).tag(true))),
-                D.Format(id, arrayOf(D.Format(R.string.action_branch_critical_no).tag(false))),
-            )
-        }
-        // エリコ、ニノン、シノブ（ハロウィン）
-        1000 -> {
-            val id = R.string.action_branch_overthrew_p1
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(D.Format(R.string.action_branch_overthrew_yes).tag(true))),
-                D.Format(id, arrayOf(D.Format(R.string.action_branch_overthrew_no).tag(false)))
-            )
-        }
-        // ぺコリーヌ（プリンセス）、レイ（ハロウィン）
-        in 901..999 -> {
-            val value = D.Text("${actionDetail1 % 100}%")
-            val id = R.string.action_branch_hp_target1_value2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_lt).tag(true))),
-                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_gt).tag(false)))
-            )
-        }
-        // フブキ
-        900 -> {
-            val id = R.string.action_branch_hp_max_target1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_hp_max_yes).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_hp_max_no).tag(false)))
-            )
-        }
-        // サレン（ガンナー）
-        770 -> {
-            val value = D.Text(actionValue3.toNumStr())
-            val id = R.string.action_branch_debuff_types_target1_count2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_gt).tag(true))),
-                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_lt).tag(false)))
-            )
-        }
-        in 761..769 -> {
-            val barrierType = D.Format(if (actionDetail1 - 760 == 1) R.string.physical else R.string.magic)//1物理,2魔法
-            val id = R.string.action_branch_barrier_target1_type2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, barrierType, D.Format(R.string.action_branch_barrier_yes).tag(true))),
-                D.Format(id, arrayOf(target, barrierType, D.Format(R.string.action_branch_barrier_no).tag(false)))
-            )
-        }
-        //アグライア
-        750 -> {
-            val value = D.Text(actionValue3.toNumStr())
-            val id = R.string.action_branch_barrier_target1_count2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_gt).tag(true))),
-                D.Format(id, arrayOf(target, value, D.Format(R.string.action_branch_lt).tag(false)))
-            )
-        }
-        //アーモンドアイ
-        in 740..749 -> {
-            val newTarget = this.copy(actionType = 0).getTarget(null)
-            val status = getStatusContent(actionDetail1 - 740)
-            val assignment = getAssignment()
-            val id = R.string.action_branch_higher_target1_status2_assignment3_p4
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(newTarget, status, assignment, D.Format(R.string.action_branch_higher_yes).tag(true))),
-                D.Format(id, arrayOf(newTarget, status, assignment, D.Format(R.string.action_branch_higher_no).tag(false)))
-            )
-        }
-        //ゴールドシップ
-        730 -> {
-            val value = D.Text(actionValue3.toNumStr())
-            val id = R.string.action_branch_battle_time1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(value, D.Format(R.string.action_branch_lt).tag(true))),
-                D.Format(id, arrayOf(value, D.Format(R.string.action_branch_gt).tag(false)))
-            )
-        }
-        // ホマレ
-        721 -> {
-            setStateBranch(branch, actionValue3.toInt(), actionValue4)
-        }
-        // ランファ
-        720 -> {
-            val summon = getUnitName(actionValue3.toInt())
-            val id = R.string.action_branch_summon1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(summon, D.Format(R.string.action_branch_summon_yes).tag(true))),
-                D.Format(id, arrayOf(summon, D.Format(R.string.action_branch_summon_no).tag(false)))
-            )
-        }
-        // 水瓶座
-        // 天秤座
-        710 -> {
-            val id = R.string.action_branch_break_target1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_break_yes).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_break_no).tag(false))),
-            )
-        }
-        // 魚座、蠍座
-        in 701..709 -> {
-            val count = D.Text((actionDetail1 - 700).toString())
-            val id = R.string.action_branch_unit_target1_count2_p3
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, count, D.Format(R.string.action_branch_unit_yes).tag(true))),
-                D.Format(id, arrayOf(target, count, D.Format(R.string.action_branch_unit_no).tag(false)))
-            )
-        }
-        // マコト（サマー）、アンナ（サマー）
-        // マコト（サマー）
-        700 -> {
-            val id = R.string.action_branch_single_target_p1
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(D.Format(R.string.action_branch_single_target_yes).tag(true))),
-                D.Format(id, arrayOf(D.Format(R.string.action_branch_single_target_no).tag(false)))
-            )
-        }
-        // レイ、ルナ、クリスティーナ（クリスマス）、チエル（聖学祭）
-        // ルナ、クリスティーナ（クリスマス）
-        in 600..699 -> {
-            setStateBranch(branch,actionDetail1 - 600, actionValue3)
-        }
-        // アオイ、アオイ（編入生）、ミツキ（オーエド）
-        in 500..599 -> {
-            setAbnormalDamageBranch(branch, target)
-        }
-        // イオ
-        300 -> {
-            val state = D.Format(R.string.charm)
-            setAbnormalBranch(branch, target, state)
-        }
-        // 射手座
-        200 -> {
-            val state = D.Format(R.string.darkness)
-            setAbnormalBranch(branch, target, state)
-        }
-        // カヤ（タイムトラベル）
-        101 -> {
-            val id = R.string.action_branch_speed_up_target1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_speed_up_yes).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_speed_up_no).tag(false)))
-            )
-        }
-        // レム
-        100 -> {
-            val id = R.string.action_branch_akinesia_target1_p2
-            setBranch(
-                branch,
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_akinesia_yes).tag(true))),
-                D.Format(id, arrayOf(target, D.Format(R.string.action_branch_akinesia_no).tag(false)))
-            )
-        }
-        // スズメ
-        in 1..99 -> {
-            val event = D.Text((actionId % 10).toString())
-            val id = R.string.action_branch_odds1_event2_p3
-            setBranch(
-                branch,
-                D.Format(
-                    id,
-                    arrayOf(D.Text("${actionDetail1}%"), event, D.Format(R.string.action_branch_event_yes).tag(true))
-                ),
-                D.Format(
-                    id,
-                    arrayOf(D.Text("${100 - actionDetail1}%"), event, D.Format(R.string.action_branch_event_no).tag(false))
-                )
-            )
+        // ルカ（ニューイヤー）、シノブ、ホマレ
+        in 6001..6999 -> {
+            setStateBranch(branch,actionDetail1 - 6000, actionValue3)
         }
     }
 
@@ -385,7 +392,7 @@ private fun SkillAction.getCounterBranch(): Array<Pair<Int, D>> {
     if (actionDetail1 == 14) {
         val desc = D.Format(
             R.string.action_branch_controled_time1,
-            arrayOf(D.Text(actionValue4.toNumStr()))
+            arrayOf(D.Text(actionValue4.toNumStr()).style(primary = true, bold = true))
         )
         return arrayOf(
             actionDetail2 to desc,
@@ -396,7 +403,7 @@ private fun SkillAction.getCounterBranch(): Array<Pair<Int, D>> {
     return arrayOf(
         actionDetail2 to D.Format(
             R.string.action_branch_striked_time1,
-            arrayOf(D.Text(actionValue4.toNumStr()))
+            arrayOf(D.Text(actionValue4.toNumStr()).style(primary = true, bold = true))
         )
     )
 }
@@ -496,8 +503,8 @@ private fun SkillAction.setAbnormalBranch(branch: MutableList<Pair<Int, D>>, tar
     )
 }
 
-private fun SkillAction.setAbnormalDamageBranch(branch: MutableList<Pair<Int, D>>, target: D) {
-    val state = when (actionDetail1 - 500) {
+private fun SkillAction.setAbnormalDamageBranch(branch: MutableList<Pair<Int, D>>, target: D, id: Int) {
+    val state = when (id) {
         0 -> D.Format(R.string.burn)
         1 -> D.Format(R.string.curse)
         2 -> D.Format(R.string.poison)
@@ -506,7 +513,9 @@ private fun SkillAction.setAbnormalDamageBranch(branch: MutableList<Pair<Int, D>
         11 -> D.Format(R.string.curse_or_imprecation)
         12 -> D.Format(R.string.poison_or_fierce_poison)
         99 -> D.Format(R.string.dot)
-        else -> D.Unknown
+        801 -> D.Format(R.string.frostbite)
+        802 -> D.Format(R.string.frost_erosion)
+        else -> D.Format(R.string.dot_unknown, arrayOf(D.Text(id.toString())))
     }
     val id = R.string.action_branch_abnormal_target1_state2_p3
     var yes = actionDetail2

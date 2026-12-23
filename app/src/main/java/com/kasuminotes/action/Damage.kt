@@ -6,7 +6,9 @@ import com.kasuminotes.data.SkillAction
 
 fun SkillAction.getDamage(skillLevel: Int, property: Property, target: D = getTarget(depend)): D {
     val mustHit = actionDetail1 == 3
-    val mustCritical = actionValue5 == 1.0 || actionValue5 == -1.0
+    val mustCriticalOne = actionValue5 == 1.0
+    val mustCriticalMany = actionValue5 > 1.0
+    val mustCritical = actionValue5 == -1.0
     val hasCriticalDamageRate = actionValue6 > 1.0
     val damageType = getDamageType(actionDetail1)
 
@@ -33,10 +35,20 @@ fun SkillAction.getDamage(skillLevel: Int, property: Property, target: D = getTa
         )
     )
 
-    if (mustHit && mustCritical) {
-        damage = damage.append(D.Format(R.string.action_damage_must_hit_and_critical))
-    } else if (mustHit) {
-        damage = damage.append(D.Format(R.string.action_damage_must_hit))
+    if (mustHit) {
+        damage = if (mustCriticalOne) {
+            damage.append(D.Format(R.string.action_damage_must_hit_and_critical_one))
+        } else if (mustCriticalMany) {
+            damage.append(D.Format(R.string.action_damage_must_hit_and_critical_count1,arrayOf(D.Text(actionValue5.toNumStr()))))
+        }  else if (mustCritical) {
+            damage.append(D.Format(R.string.action_damage_must_hit_and_critical))
+        } else {
+            damage.append(D.Format(R.string.action_damage_must_hit))
+        }
+    } else if (mustCriticalOne) {
+        damage = damage.append(D.Format(R.string.action_damage_must_critical_one))
+    }  else if (mustCriticalMany) {
+        damage = damage.append(D.Format(R.string.action_damage_must_critical_count1, arrayOf(D.Text(actionValue5.toNumStr()))))
     } else if (mustCritical) {
         damage = damage.append(D.Format(R.string.action_damage_must_critical))
     }

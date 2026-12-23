@@ -40,7 +40,7 @@ fun SkillAction.getTrigger(): D {
                 D.Text(actionValue3.toNumStr()).style(primary = true, bold = true)
             )
         ).style(bold = true)
-        14 -> D.Format(R.string.action_trigger_attacked_target1, arrayOf(getTarget(depend))).style(bold = true)
+        14 -> D.Format(R.string.action_trigger_received_attack_target1, arrayOf(getTarget(depend))).style(bold = true)
         15 -> D.Format(R.string.action_trigger_abnormal_damage_state_target1, arrayOf(getTarget(depend))).style(bold = true)
         else -> getUnknown()
     }

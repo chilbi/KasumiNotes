@@ -30,6 +30,17 @@ fun SkillAction.getGiveValue(skillLevel: Int, actions: List<SkillAction>): D {
         return D.Text("")
     }
 
+    if (targetAction.actionType == 1 && actionDetail2 == 5 &&
+        actionValue1 == 4.0 && (isSelf() || targetCount == 1)
+    ) {
+        val value = targetAction.actionValue5 + actionValue2 + actionValue3 * skillLevel
+        if (value == -1.0) {
+            return D.Format(R.string.action_damage_must_critical)
+        } else if (value == 1.0) {
+            return D.Format(R.string.action_damage_must_critical_one)
+        }
+    }
+
     // actionDetail2：修饰动作的类型（如：伤害的物理攻击力倍率）
     val content = getGiveValueContent(targetAction)
 
@@ -91,37 +102,34 @@ fun SkillAction.getGiveValue(skillLevel: Int, actions: List<SkillAction>): D {
  * actionValue1：自变量（如：敌人全体的数量）
  */
 fun SkillAction.getGiveValueIndependentVariable(): D {
-    return when {
-        actionValue1 > 2000.0 -> {
+    return when (actionValue1.toInt()) {
+        in 2001..2999 -> {
             D.Format(R.string.count_state1, arrayOf(getMarkContent((actionValue1 % 1000).toInt())))
         }
-        actionValue1 > 100.0 -> {
+        in 101..199 -> {
             D.Format(R.string.count_state1, arrayOf(getMarkContent((actionValue1 % 100).toInt())))
         }
-        actionValue1 > 20.0 -> {
-            val counter = D.Format(R.string.counter_num1, arrayOf(D.Text((actionValue1 % 10).toNumStr())))
+        in 21..29 -> {
+            val counter =
+                D.Format(R.string.counter_num1, arrayOf(D.Text((actionValue1 % 10).toNumStr())))
             D.Format(R.string.count_state1, arrayOf(counter))
         }
-        else -> {
-            when (actionValue1.toInt()) {
-                0 -> D.Format(R.string.hp_remnant)
-                1 -> D.Format(R.string.hp_lost)
-                2 -> D.Format(R.string.defeat_count)
-                4 -> D.Format(R.string.count_target1, arrayOf(getTarget(depend)))
-                5 -> D.Format(R.string.damaged_count)
-                6 -> D.Format(R.string.damaged_amount)
-                7 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.atk)))
-                8 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.magic_str)))
-                9 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.def)))
-                10 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.magic_def)))
-                12 -> D.Format(R.string.rear_friendly_count)
-                13 -> D.Join(arrayOf(getTarget(depend), D.Format(R.string.hp_lost_ratio)))
-                15 -> D.Format(R.string.hp_remnant_without_self_friendly)
-                16 -> D.Format(R.string.energy_consumption_target1, arrayOf(getTarget(depend)))
-                17 -> D.Format(R.string.debuff_types_count_target1, arrayOf(getTarget(depend)))
-                else -> D.Unknown
-            }
-        }
+        0 -> D.Format(R.string.hp_remnant)
+        1 -> D.Format(R.string.hp_lost)
+        2 -> D.Format(R.string.defeat_count)
+        4 -> D.Format(R.string.count_target1, arrayOf(getTarget(depend)))
+        5 -> D.Format(R.string.damaged_count)
+        6 -> D.Format(R.string.damaged_amount)
+        7 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.atk)))
+        8 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.magic_str)))
+        9 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.def)))
+        10 -> D.Format(R.string.of_s1_s2, arrayOf(getTarget(depend), D.Format(R.string.magic_def)))
+        12 -> D.Format(R.string.rear_friendly_count)
+        13 -> D.Join(arrayOf(getTarget(depend), D.Format(R.string.hp_lost_ratio)))
+        15 -> D.Format(R.string.hp_remnant_without_self_friendly)
+        16 -> D.Format(R.string.energy_consumption_target1, arrayOf(getTarget(depend)))
+        17 -> D.Format(R.string.debuff_types_count_target1, arrayOf(getTarget(depend)))
+        else -> D.Unknown
     }
 }
 
@@ -184,7 +192,7 @@ private fun SkillAction.getGiveValueFormat(targetAction: SkillAction, skillLevel
         isPercent = true
         shouldMultiplyBy100 = true
     } else if (targetAction.actionType == 72 &&
-        !(targetAction.actionDetail1 == 4 || targetAction.actionDetail1 == 5) &&
+        arrayOf(1, 2, 3).contains(targetAction.actionDetail1) &&
         (actionDetail2 == 1 || actionDetail2 == 2)
     ) {
         isPercent = true
@@ -509,10 +517,11 @@ private fun SkillAction.getMaxIndependentVariable(targetAction: SkillAction, ski
     return D.Text((ceil(max / constantVariable * 10000.0) / 10000.0).toNumStr())
 }
 
-fun SkillAction.getGiveValueEffect(skillLevel: Int, actions: List<SkillAction>): SkillEffect {
+fun SkillAction.getGiveValueEffect(skillLevel: Int, actions: List<SkillAction>, processedActionIdSet: MutableSet<Int>): SkillEffect {
     val targetAction = actions.find { it.actionId == actionDetail1 }
     if (targetAction != null) {
         if (targetAction.actionType == 98) {
+            processedActionIdSet.add(targetAction.actionId)
             return targetAction.getEnergyCutEffect(actionValue2 + actionValue3 * skillLevel)
         }
     }

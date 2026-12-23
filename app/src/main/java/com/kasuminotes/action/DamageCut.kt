@@ -5,10 +5,8 @@ import com.kasuminotes.data.SkillAction
 import com.kasuminotes.data.SkillEffect
 
 fun SkillAction.getDamageCut(skillLevel: Int): D {
-    var isPercent = true
-    if (actionDetail1 == 4 || actionDetail1 == 5) {
-        isPercent = false
-    }
+    //ぺコリーヌ（アストライア） S2 数据库的detail1的值从以前的4,5变成6了
+    val isPercent = arrayOf(1, 2, 3).contains(actionDetail1)
     val content = getDamageCutContent()
     var formula = getBaseLvFormula(actionValue1, actionValue2, skillLevel)
     if (isPercent) {
@@ -38,10 +36,7 @@ fun SkillAction.getDamageCutContent(): D {
 }
 
 fun SkillAction.getDamageCutEffect(skillLevel: Int): SkillEffect {
-    var isPercent = true
-    if (actionDetail1 == 4 || actionDetail1 == 5) {
-        isPercent = false
-    }
+    val isPercent = arrayOf(1, 2, 3).contains(actionDetail1)
     val content = getDamageCutContent()
     var formula = (actionValue1 + actionValue2 * skillLevel).toNumStr()
     if (isPercent) {

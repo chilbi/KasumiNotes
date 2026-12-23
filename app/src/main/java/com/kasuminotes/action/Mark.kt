@@ -18,7 +18,7 @@ fun SkillAction.getMark(): D {
         } else {//actionType == 77
             when (actionDetail1) {
                 1 -> R.string.content_status_up_target1//アキノ（クリスマス）、ユキ（儀装束）、アン＆グレア、ヴルム
-                2 -> R.string.content_damage_received_target1//ゴブリンメイスター
+                2 -> R.string.content_received_damage_target1//ゴブリンメイスター
                 3 -> if (actionDetail3 == 0) {
                     R.string.content_status_down_self_target1//ヴァイオレット（イサナミ）
                 } else {

@@ -390,38 +390,57 @@ fun getSkillEffectList(effectSkills: List<SkillItem>): List<SkillEffect> {
     val list = mutableListOf<SkillEffect>()
     effectSkills.forEach { skill ->
         if (skill.level > 0 && skill.skillData.actions.isNotEmpty()) {
-            val skillEffect = getSkillEffect(skill.level, skill.skillData.actions)
-            if (skillEffect != null) {
-                list.add(skillEffect)
+            val processedActionIdSet = mutableSetOf<Int>()
+            val actions = skill.skillData.actions
+            actions.forEach { action ->
+                val skillEffect = getSkillEffect(skill.level, action, actions, processedActionIdSet)
+                if (skillEffect != null) {
+                    list.add(skillEffect)
+                }
             }
         }
     }
     return list.sortedByDescending { it.order }
 }
 
-private fun getSkillEffect(skillLevel: Int, actions: List<SkillAction>): SkillEffect? {
-    val action1 = actions[0]
-    when (action1.actionType) {
-        8 -> return action1.getChangeSpeedEffect(skillLevel)
-        9 -> return action1.getAbnormalDamageEffect(skillLevel)
-        10 -> return action1.getStatusEffect(skillLevel)
-        16 -> return action1.getChangeEnergyEffect(skillLevel)
-        26 -> return action1.getGiveValueEffect(skillLevel, actions)
-        48 -> return action1.getRegenerationEffect(skillLevel)
-        59 -> return action1.getHpRecoveryDownEffect(skillLevel)
-        72 -> return action1.getDamageCutEffect(skillLevel)
-        73 -> return action1.getDamageAttenuationEffect(skillLevel)
+private fun getSkillEffect(
+    skillLevel: Int,
+    action: SkillAction,
+    actions: List<SkillAction>,
+    processedActionIdSet: MutableSet<Int>
+): SkillEffect? {
+    if (processedActionIdSet.contains(action.actionId)) {
+        return null
+    }
+    processedActionIdSet.add(action.actionId)
+    return when (action.actionType) {
+        1 -> null
+        8 -> action.getChangeSpeedEffect(skillLevel)
+        9 -> action.getAbnormalDamageEffect(skillLevel)
+        10 -> action.getStatusEffect(skillLevel)//giveValue26->status10
+        16 -> action.getChangeEnergyEffect(skillLevel)
+        26 -> action.getGiveValueEffect(skillLevel, actions, processedActionIdSet)
+        33 -> action.getShieldCounterEffect(skillLevel, actions, processedActionIdSet)
+        35 -> action.getChangeMarkEffect()
+        48 -> action.getRegenerationEffect(skillLevel)
+        54 -> null
+        59 -> action.getHpRecoveryDownEffect(skillLevel)
+        72 -> action.getDamageCutEffect(skillLevel)
+        73 -> action.getDamageAttenuationEffect(skillLevel)
         98 -> {
             var giveValue = 0.0
-            val giveValueAction = actions.find { it.actionType == 26 && it.actionDetail1 == action1.actionId }
+            val giveValueAction = actions.find { it.actionType == 26 && it.actionDetail1 == action.actionId }
             if (giveValueAction != null) {
+                processedActionIdSet.add(giveValueAction.actionId)
                 giveValue = giveValueAction.actionValue2 + giveValueAction.actionValue3 * skillLevel
             }
-            return action1.getEnergyCutEffect(giveValue)
+            action.getEnergyCutEffect(giveValue)
         }
-        109 -> return action1.getEnergyRestrictionEffect(skillLevel)
+        109 -> action.getEnergyRestrictionEffect(skillLevel)
+        110 -> action.getDotDamageUpEffect()
+        130 -> action.getReconcileEffect()
+        else -> action.getUnknownEffect()
     }
-    return action1.getUnknownEffect()
 }
 
 private class ModifyDescription(

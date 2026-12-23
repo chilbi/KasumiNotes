@@ -3,6 +3,7 @@ package com.kasuminotes.action
 import com.kasuminotes.R
 import com.kasuminotes.data.Property
 import com.kasuminotes.data.SkillAction
+import com.kasuminotes.data.SkillEffect
 
 fun SkillAction.getShieldCounter(skillLevel: Int, property: Property, actions: List<SkillAction>): D {
     val target = getTarget(depend)
@@ -49,4 +50,45 @@ fun SkillAction.getShieldCounter(skillLevel: Int, property: Property, actions: L
         }
     }
     return D.Join(arrayOf(desc, damage))
+}
+
+fun SkillAction.getShieldCounterEffect(skillLevel: Int, actions: List<SkillAction>, processedActionIdSet: MutableSet<Int>): SkillEffect? {
+    if (actionValue3 == 0.0) {
+        return null
+    }
+    var atkRate = 0.0
+    val shieldCounterDamage = if (actionDetail3 != 0) {
+        val damageAction = actions.find { action -> action.actionId == actionDetail3 }
+        if (damageAction != null) {
+            processedActionIdSet.add(damageAction.actionId)
+            atkRate = damageAction.actionValue3 + damageAction.actionValue4 * skillLevel
+            damageAction.actionValue1 + damageAction.actionValue2 * skillLevel
+        } else {
+            0.0
+        }
+    } else {
+        actionValue1 + actionValue2 * skillLevel
+    }
+    if (shieldCounterDamage == 0.0 && atkRate == 0.0) {
+        return null
+    }
+    val damage = D.Text(if (atkRate == 0.0) shieldCounterDamage.toNumStr() else "")
+    val detail2 = if (actionDetail2 == 6) {
+        try {
+            "6${actionId.toString().substring(0, 4)}".toInt()
+        } catch (_: Throwable) {
+            actionDetail2
+        }
+    } else {
+        actionDetail2
+    }
+    val content = getMarkContent(detail2)
+    return SkillEffect(
+        getTarget(null),
+        D.Format(R.string.effect_shield_counter_damage1_content2, arrayOf(damage, content)),
+        D.Text(actionValue3.toNumStr()),
+        actionValue3,
+        1f,
+        SkillEffect.shieldCounter
+    )
 }

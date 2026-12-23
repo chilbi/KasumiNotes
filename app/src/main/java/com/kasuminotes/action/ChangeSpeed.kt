@@ -6,8 +6,8 @@ import com.kasuminotes.data.SkillEffect
 
 fun SkillAction.getChangeSpeed(skillLevel: Int): D {
     val time = getBaseLvFormula(actionValue3, actionValue4, skillLevel)
-
-    return if (actionDetail1 == 1 || actionDetail1 == 2) {
+    val content = getAbnormalContent(actionDetail1).style(underline = true)
+    var abnormal: D = if (actionDetail1 == 1 || actionDetail1 == 2) {
         val formula = getBaseLvFormula(actionValue1 * 100, actionValue2 * 100, skillLevel)
             .append(D.Text("%").style(primary = true, bold = true))
         D.Format(
@@ -15,23 +15,28 @@ fun SkillAction.getChangeSpeed(skillLevel: Int): D {
             arrayOf(getTarget(depend), formula, time)
         )
     } else {
-        val abnormal = D.Format(
+        D.Format(
             R.string.action_abnormal_target1_content2_time3,
-            arrayOf(
-                getTarget(depend),
-                getAbnormalContent(actionDetail1).style(underline = true),
-                time
-            )
+            arrayOf(getTarget(depend), content, time)
         )
-        if (actionDetail2 == 1) {
-            D.Format(
-                R.string.harmed_remove_content1,
-                arrayOf(abnormal)
-            )
-        } else {
-            abnormal
-        }
     }
+
+    if (actionDetail2 == 2) {
+        abnormal = abnormal.append(D.Format(
+            R.string.action_abnormal_dispel_hp_ratio1_state2,
+            arrayOf(
+                D.Text("${actionValue6.toNumStr()}%").style(primary = true, bold = true),
+                content
+            )
+        ))
+    } else if (actionDetail2 == 1) {
+        abnormal = abnormal.append(D.Format(
+            R.string.action_abnormal_dispel_received_attack_state1,
+            arrayOf(content)
+        ))
+    }
+
+    return abnormal
 }
 
 fun SkillAction.getChangeSpeedEffect(skillLevel: Int): SkillEffect {
