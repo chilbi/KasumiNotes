@@ -49,13 +49,13 @@ class TalentQuestState(
                 if (talentQuestAreaDataList.isEmpty()) {
                     hasTalentQuest = false
                 } else {
-                    selectArea(talentQuestAreaDataList[0])
+                    selectArea(talentQuestAreaDataList[0], true)
                 }
             }
         }
     }
 
-    fun selectArea(areaData: TalentQuestAreaData) {
+    fun selectArea(areaData: TalentQuestAreaData, changeNum: Boolean) {
         scope.launch(Dispatchers.IO) {
             val db = appRepository.getDatabase()
             talentQuestDataList = db.getTalentQuestDataList(areaData.areaId)
@@ -64,7 +64,9 @@ class TalentQuestState(
             } else {
                 maxNum = (talentQuestDataList.maxOf { it.questId } % 1000) / 10
                 selectedArea = areaData
-                selectedNum = maxNum
+                if (changeNum) {
+                    selectedNum = maxNum
+                }
                 selectTalentQuestDataList()
             }
         }

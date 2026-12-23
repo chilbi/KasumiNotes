@@ -104,7 +104,7 @@ private fun SelectAreaMenu(taLentQuestState: TalentQuestState) {
                             }
                         },
                         onClick = {
-                            taLentQuestState.selectArea(areaData)
+                            taLentQuestState.selectArea(areaData, false)
                             expanded = false
                         }
                     )
