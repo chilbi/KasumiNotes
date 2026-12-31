@@ -353,6 +353,7 @@
     <string name="action_trigger_hp_target1_formula2">【%1$sのＨＰが%2$sを減った時に発動する】</string>
     <string name="action_trigger_received_attack_target1">【%sが敵から攻撃を受けた時に発動する】</string>
     <string name="action_trigger_abnormal_damage_state_target1">【%sが継続ダメージ状態になった時に発動する】</string>
+    <string name="action_trigger_pattern_loop1">【行動パターンが%s周するたび発動する】</string>
     <string name="action_destroy_target1">%sを戦闘不能状態にする。</string>
     <string name="action_accumulative_damage_formula1_tier2">敵を攻撃する度に、その敵に与えるダメージを%1$s増加させる。この効果は最大%2$s回まで累積する。</string>
     <string name="action_barrier_guard_target1_formula2_content3_time4">%1$sに%2$sダメージ分の%3$s無効バリアを展開する、効果時間%4$s秒。</string>
@@ -437,6 +438,8 @@
     <string name="action_follow_up_damage_target1_percent2_type3_time4">%1$sを%2$sの%3$s追撃状態にする、効果時間%4$s秒。追撃状態中、敵に通常攻撃またはスキルでダメージを与えた時、追加のダメージが発生する。</string>
     <string name="action_effect_resistance_target1_content2_time3">%1$sの受ける%2$s効果を無効化する、効果時間%3$s秒。</string>
     <string name="action_abnormal_state_force_hit_target1_state2">%1$sの受ける%2$s状態を強制命中させる。</string>
+    <string name="action_repeat_duration1_seconds2_iteration3_count4">%1$s秒の間に%2$s秒毎に以下の効果を%3$s回（合計%4$s回）発動する：</string>
+    <string name="action_repeat_interrupt_by_received_damage_target1">（このスキルは構え中に%sがダメージを受けると中断される）</string>
 
     <string name="action_branch_unknown">？？？度に、</string>
     <string name="action_branch_and">且つ</string>

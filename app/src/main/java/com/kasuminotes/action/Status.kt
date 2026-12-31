@@ -47,7 +47,8 @@ fun SkillAction.isStatusPercent(percentNum: Int): Boolean {
         detail1 -= 1000
     }
     var isPercent = percentNum != 1
-    if ((detail1 in 110..129) || (detail1 >= 140)) {
+    detail1 /= 10
+    if (detail1 >= 11 && detail1 !in arrayOf(13, 20, 21)) {
         isPercent = true
     }
     return isPercent
@@ -59,7 +60,8 @@ fun SkillAction.isStatusUp(value: Int = actionDetail1): Boolean {
         detail1 -= 1000
     }
     var isUp = detail1 % 10 == 0
-    if (detail1 in 140..179) {
+    detail1 /= 10
+    if (detail1 in 14..17) {
         isUp = !isUp
     }
     return isUp
@@ -81,18 +83,21 @@ fun SkillAction.getStatusArray(skillLevel: Int, actions: List<SkillAction>, prop
     var isReceived = false
     // 是否百分比
     var isPercent = actionValue1 != 1.0
-    if (detail1 in 140..179) {
+
+    detail1 /= 10
+    // 受身
+    if (detail1 in 14..17) {
         isUp = !isUp
         isReceived = true
     }
 
-    if ((detail1 in 110..129) || (detail1 >= 140)) {
+    if (detail1 >= 11 && detail1 !in arrayOf(13, 20, 21)) {
         isPercent = true
     }
 
     var value2 = actionValue2
     var value3 = actionValue3
-    if (detail1 in 200..<219) {
+    if (detail1 in arrayOf(20, 21)) {
         value2 /= 100
         value3 /= 100
     }
@@ -102,7 +107,7 @@ fun SkillAction.getStatusArray(skillLevel: Int, actions: List<SkillAction>, prop
             var str = "${value2.roundToLong()}%"// TODO 不确定的取整方式
             // 计算EX装备被动技能加的百分比数值
             if (isSelf()) {
-                val index = getStatusIndex(detail1 / 10)
+                val index = getStatusIndex(detail1)
                 if (property != null && index != null) {
                     str += if (isUp) "(+" else "(-"
                     str += "${(property[index] * value2 / 100).roundToLong()})"// TODO 不确定的取整方式
@@ -112,10 +117,9 @@ fun SkillAction.getStatusArray(skillLevel: Int, actions: List<SkillAction>, prop
         } else {
             getBaseLvFormula(value2, value3, skillLevel).append(D.Text("%").style(primary = true, bold = true))
         }
-        // 10-40为物魔攻防，估计只有这4项值加的百分比值是以初始值为基础的
         if (actionValue1 == 3.0) {
             D.Format(R.string.content_current_value1, arrayOf(percent))
-        } else if (detail1 < 50) {
+        } else if (detail1 < 5) {// 1-4为物魔攻防，估计只有这4项值加的百分比值是以初始值为基础的
             D.Format(R.string.content_initial_value1, arrayOf(percent))
         } else {
             percent
@@ -124,7 +128,7 @@ fun SkillAction.getStatusArray(skillLevel: Int, actions: List<SkillAction>, prop
         getBaseLvFormula(value2, value3, skillLevel)
     }
 
-    val content = getStatusContent(detail1 / 10).style(underline = true)
+    val content = getStatusContent(detail1).style(underline = true)
 
     val resId = if (isUp) {
         if (isReceived) {
@@ -174,27 +178,27 @@ fun SkillAction.getStatusEffect(skillLevel: Int): SkillEffect {
 
     // 提升或下降
     var isUp = detail1 % 10 == 0
-    // 是否受身
-    var isReceived = false
     // 是否百分比
     var isPercent = actionValue1 != 1.0
-    if (detail1 in 140..179) {
+
+    detail1 /= 10
+    // 受身
+    if (detail1 in 14..17) {
         isUp = !isUp
-        isReceived = true
     }
 
-    if ((detail1 in 110..129) || (detail1 >= 140)) {
+    if (detail1 >= 11 && detail1 !in arrayOf(13, 20, 21)) {
         isPercent = true
     }
 
     var value2 = actionValue2
     var value3 = actionValue3
-    if (detail1 in 200..<219) {
+    if (detail1 in arrayOf(20, 21)) {
         value2 /= 100
         value3 /= 100
     }
 
-    val content = getStatusContent(detail1 / 10)
+    val content = getStatusContent(detail1)
     val formula = value2 + value3 * skillLevel
     var label = if (isConst) content.insert(D.Format(R.string.effect_const)) else content
     if (!isUp) {
@@ -205,7 +209,7 @@ fun SkillAction.getStatusEffect(skillLevel: Int): SkillEffect {
     } else {
         D.Text(formula.toNumStr())
     }
-    val order = SkillEffect.status - (detail1 / 10)
+    val order = SkillEffect.status - detail1
     return SkillEffect(
         getTarget(null),
         label,

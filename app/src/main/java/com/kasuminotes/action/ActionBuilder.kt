@@ -94,6 +94,22 @@ class ActionBuilder(
                     hitCountModifyList.add(modifyIndex to index)
                 }
             }
+            /** [getCountDown] */
+            else if (action.actionType == 57) {
+                var num = 1
+                var content: D = D.Text("")
+                arrayOf(action.actionDetail1, action.actionDetail2, action.actionDetail3).forEach { triggerActionId ->
+                    if (triggerActionId != 0) {
+                        val triggerActionIndex = actions.indexOfFirst { action -> action.actionId == triggerActionId }
+                        if (triggerActionIndex > -1) {
+                            willRemoveIndexList.add(triggerActionIndex)
+                            val numDesc = D.Text("\n(${num++}) ")
+                            content = D.Join(arrayOf(content, numDesc, originList[triggerActionIndex]))
+                        }
+                    }
+                }
+                originList[index] = originList[index].append(content)
+            }
             /** [getTriggeredWhenAttacked] */
             else if (action.actionType == 114) {
                 var num = 1
@@ -134,11 +150,11 @@ class ActionBuilder(
                 }
                 originList[index] = originList[index].append(content)
             }
-            /** [getCountDown] */
-            else if (action.actionType == 57) {
+            /** [getRepeat] */
+            else if (action.actionType == 136) {
                 var num = 1
                 var content: D = D.Text("")
-                arrayOf(action.actionDetail1, action.actionDetail2, action.actionDetail3).forEach { triggerActionId ->
+                arrayOf(action.actionDetail1, action.actionDetail2).forEach { triggerActionId ->
                     if (triggerActionId != 0) {
                         val triggerActionIndex = actions.indexOfFirst { action -> action.actionId == triggerActionId }
                         if (triggerActionIndex > -1) {
@@ -381,6 +397,7 @@ class ActionBuilder(
             133 -> getTriggeredWhenUseUB()
             134 -> getFollowUpDamage()
             135 -> getDamageUp(skillLevel)
+            136 -> getRepeat()
             else -> getUnknown()
         }
     }

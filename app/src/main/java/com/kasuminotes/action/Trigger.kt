@@ -42,6 +42,16 @@ fun SkillAction.getTrigger(): D {
         ).style(bold = true)
         14 -> D.Format(R.string.action_trigger_received_attack_target1, arrayOf(getTarget(depend))).style(bold = true)
         15 -> D.Format(R.string.action_trigger_abnormal_damage_state_target1, arrayOf(getTarget(depend))).style(bold = true)
+        16 -> {
+            var loop = actionValue1
+            if (loop >= 100.0) {
+                loop /= 100.0
+            }
+            if (loop < 1) {
+                loop = 1.0
+            }
+            D.Format(R.string.action_trigger_pattern_loop1, arrayOf(D.Text(loop.toNumStr()).style(primary = true, bold = true))).style(bold = true)
+        }
         else -> getUnknown()
     }
 }
